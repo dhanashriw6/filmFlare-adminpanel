@@ -199,6 +199,18 @@ const NAV_SECTIONS = [
 
             ),
           },
+          {
+            id: 'product-category',
+            label: 'Master Product Category',
+            href: '/masters/product-category',
+            icon: (
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 21l4-4-4-4" />
+                <path d="M12 9l-4 4 4 4" />
+              </svg>
+
+            ),
+          },
         ],
       },
       // {

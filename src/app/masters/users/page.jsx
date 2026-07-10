@@ -353,37 +353,51 @@ const UsersKycList = () => {
 
                   <div className="usr-modal-preview">
                     <h4 className="usr-modal-section-title">Document Attachment</h4>
-                    {selectedRecord.document_url || selectedRecord.url || selectedRecord.image ? (
-                      <div className="usr-doc-container">
-                        <img
-                          src={selectedRecord.document_url || selectedRecord.url || selectedRecord.image}
-                          alt="KYC Document Preview"
-                          className="usr-doc-img"
-                        />
-                        <a
-                          href={selectedRecord.document_url || selectedRecord.url || selectedRecord.image}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="usr-doc-link"
-                        >
-                          View Full Image
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: "4px" }}>
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                            <polyline points="15 3 21 3 21 9" />
-                            <line x1="10" y1="14" x2="21" y2="3" />
-                          </svg>
-                        </a>
-                      </div>
-                    ) : (
-                      <div className="usr-doc-placeholder">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                          <rect x="3" y="3" width="18" height="18" rx="2" />
-                          <circle cx="8.5" cy="8.5" r="1.5" />
-                          <path d="M20.4 14.5L16 10 9 17l-3-3-3.4 3.4" />
-                        </svg>
-                        <span>No document image attached</span>
-                      </div>
-                    )}
+                  {selectedRecord.documents?.length > 0 ? (
+  <div className="usr-doc-container">
+    <div className="usr-doc-grid">
+      {selectedRecord.documents.map((doc) => (
+        <div key={doc.id} className="usr-doc-card">
+          <div className="usr-doc-side">
+            {doc.side?.charAt(0).toUpperCase() + doc.side?.slice(1)}
+          </div>
+
+          <img
+            src={doc.url}
+            alt={`${doc.side} document`}
+            className="usr-doc-img"
+          />
+
+          <a
+            href={doc.url}
+            target="_blank"
+            rel="noreferrer"
+            className="usr-doc-link"
+          >
+            View Full Image
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+) : (
+  <div className="usr-doc-placeholder">
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+      <path d="M20.4 14.5L16 10 9 17l-3-3-3.4 3.4" />
+    </svg>
+    <span>No document image attached</span>
+  </div>
+)}
                   </div>
                 </div>
               </div>
