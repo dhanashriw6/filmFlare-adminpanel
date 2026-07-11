@@ -30,6 +30,18 @@ export const createOption = async (
 };
 
 /**
+ * Get All Options of a Product
+ */
+export const getOptions = async (
+  productId: number | string
+) => {
+  return await apiClient.get(
+    `/admin/master_products/${productId}/options`
+  );
+};
+
+
+/**
  * Update Option
  */
 export const updateOption = async (

@@ -9,6 +9,12 @@ import { getProductMaster } from "@/api/productMaster";
 const PRODUCT_TYPES = ["physical", "digital", "service"];
 const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
 const INPUT_TYPES = ["select", "radio", "checkbox", "text", "number"];
+const SLUG_OPTIONS = [
+  { label: "USB Drive", value: "usb-drive" },
+  { label: "Hard Disk", value: "hard-disk" },
+  { label: "Editing Package", value: "editing-package" },
+  { label: "Reels", value: "reels" },
+];
 
 const slugify = (str) =>
     str
@@ -357,15 +363,23 @@ const EditProduct = () => {
                                     <label className="pr-label" htmlFor="pr-slug">
                                         Slug <span className="pr-required">*</span>
                                     </label>
-                                    <input
-                                        id="pr-slug"
-                                        className="pr-input"
-                                        type="text"
-                                        placeholder="e.g. usb-drive"
-                                        value={form.slug}
-                                        onChange={(e) => { setSlugTouched(true); setField("slug", e.target.value); }}
-                                        disabled={loading || success}
-                                    />
+                                  <select
+    id="pr-slug"
+    className="pr-input pr-select"
+    value={form.slug}
+    onChange={(e) => {
+        setSlugTouched(true);
+        setField("slug", e.target.value);
+    }}
+    disabled={loading || success}
+>
+    <option value="">Select slug...</option>
+    {SLUG_OPTIONS.map((item) => (
+        <option key={item.value} value={item.value}>
+            {item.label}
+        </option>
+    ))}
+</select>
                                 </div>
 
                                 <div className="pr-field">

@@ -163,20 +163,112 @@ const ProductView = () => {
                                 {product.options?.length > 0 && (
                                     <>
                                         <div className="pv-section-label">Options</div>
+
                                         <div className="pv-options">
-                                            {product.options.map((opt, oi) => (
-                                                <div key={oi} className="pv-option-card">
+                                            {product.options.map((opt) => (
+                                                <div key={opt.id} className="pv-option-card">
                                                     <div className="pv-option-header">
-                                                        <span className="pv-option-label">{opt.label}</span>
-                                                        <span className="pv-option-meta">{opt.input_type}{opt.is_required ? " · required" : ""}</span>
+                                                        <span className="pv-option-label">
+                                                            {opt.label}
+                                                        </span>
+
+                                                        <span className="pv-option-meta">
+                                                            {opt.input_type}
+                                                            {opt.is_required && " • Required"}
+                                                        </span>
                                                     </div>
+
                                                     <div className="pv-option-values">
-                                                        {(opt.values || []).map((v, vi) => (
-                                                            <span key={vi} className="pv-value-chip">{v.label}</span>
+                                                        {opt.values?.map((value) => (
+                                                            <div
+                                                                key={value.id}
+                                                                className="pv-value-chip"
+                                                                style={{
+                                                                    display: "flex",
+                                                                    alignItems: "center",
+                                                                    gap: "8px",
+                                                                }}
+                                                            >
+                                                                {opt.input_type === "color" &&
+                                                                    value.meta?.hex && (
+                                                                        <span
+                                                                            style={{
+                                                                                width: 14,
+                                                                                height: 14,
+                                                                                borderRadius: "50%",
+                                                                                background: value.meta.hex,
+                                                                                border: "1px solid #ddd",
+                                                                            }}
+                                                                        />
+                                                                    )}
+
+                                                                <span>{value.label}</span>
+                                                            </div>
                                                         ))}
                                                     </div>
                                                 </div>
                                             ))}
+                                        </div>
+                                    </>
+                                )}
+                                {product.variants?.length > 0 && (
+                                    <>
+                                        <div className="pv-section-label">Variants</div>
+
+                                        <div className="pv-options">
+                                            {product.variants.map((variant) => (
+                                                <div key={variant.id} className="pv-option-card">
+                                                    <div className="pv-info-grid">
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">Name</span>
+                                                            <span className="pv-info-value">{variant.name}</span>
+                                                        </div>
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">SKU</span>
+                                                            <span className="pv-info-value">{variant.sku}</span>
+                                                        </div>
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">Price</span>
+                                                            <span className="pv-info-value">
+                                                                {product.currency} {variant.price}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">Stock</span>
+                                                            <span className="pv-info-value">
+                                                                {variant.stock_quantity}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">Status</span>
+                                                            <span className="pv-info-value">
+                                                                {variant.is_active ? "Active" : "Inactive"}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="pv-info-item">
+                                                            <span className="pv-info-label">Sort Order</span>
+                                                            <span className="pv-info-value">
+                                                                {variant.sort_order}
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                                {product.specifications && (
+                                    <>
+                                        <div className="pv-section-label">Specifications</div>
+                                        <div className="pv-description">
+                                            {product.specifications}
                                         </div>
                                     </>
                                 )}

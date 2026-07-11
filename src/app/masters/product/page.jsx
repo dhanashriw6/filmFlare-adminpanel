@@ -142,6 +142,18 @@ const ProductList = () => {
                           Edit
                         </button>
                         <button
+                          className="pl-action-btn pl-action-btn--options"
+                          onClick={() => router.push(`/masters/product/${product.id}/options`)}
+                        >
+                          Options
+                        </button>
+                        <button
+                          className="pl-action-btn pl-action-btn--variants"
+                          onClick={() => router.push(`/masters/product/variants/${product.id}`)}
+                        >
+                          Variants
+                        </button>
+                        <button
                           className="pl-action-btn"
                           onClick={() => router.push(`/masters/product/view/${product.id}`)}
                         >
@@ -369,6 +381,26 @@ const ProductList = () => {
           }
           .pl-action-btn:hover {
             background: var(--color-linen);
+            border-color: var(--color-orange);
+            color: var(--color-midnight-blue);
+          }
+          .pl-action-btn--options {
+            border-color: rgba(255,174,0,0.35);
+            color: #b45309;
+            background: rgba(255,174,0,0.06);
+          }
+          .pl-action-btn--options:hover {
+            background: rgba(255,174,0,0.15);
+            border-color: var(--color-orange);
+            color: var(--color-midnight-blue);
+          }
+          .pl-action-btn--variants {
+            border-color: rgba(16,185,129,0.35);
+            color: #065f46;
+            background: rgba(16,185,129,0.06);
+          }
+          .pl-action-btn--variants:hover {
+            background: rgba(16,185,129,0.15);
             border-color: var(--color-orange);
             color: var(--color-midnight-blue);
           }
