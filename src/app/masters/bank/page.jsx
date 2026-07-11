@@ -164,7 +164,7 @@ const BankAccountsList = () => {
                                             <th className="bk-th">Account Holder</th>
                                             <th className="bk-th">Account Number</th>
                                             <th className="bk-th">IFSC Code</th>
-                                            <th className="bk-th">UPI ID</th>
+                                            {/* <th className="bk-th">UPI ID</th> */}
                                             <th className="bk-th">Type</th>
                                             <th className="bk-th">Primary</th>
                                             <th className="bk-th">Status</th>
@@ -200,13 +200,13 @@ const BankAccountsList = () => {
                                                 </td>
 
                                                 {/* UPI */}
-                                                <td className="bk-td">
+                                                {/* <td className="bk-td">
                                                     {rec.upi_id ? (
                                                         <span className="bk-mono">{rec.upi_id}</span>
                                                     ) : (
                                                         <span className="bk-na">—</span>
                                                     )}
-                                                </td>
+                                                </td> */}
 
                                                 {/* Type */}
                                                 <td className="bk-td">

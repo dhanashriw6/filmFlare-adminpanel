@@ -33,16 +33,16 @@ const CategoryList = () => {
         {/* Header */}
         <div className="cat-header">
           <div className="cat-header-left">
-           <h1 className="cat-title">Event Packages</h1>
-<p className="cat-subtitle">
-  Manage event packages
-</p>
+            <h1 className="cat-title">Event Packages</h1>
+            <p className="cat-subtitle">
+              Manage event packages
+            </p>
           </div>
           <button
             className="cat-create-btn"
-           onClick={() =>
-  router.push("/masters/event-package/create")
-}
+            onClick={() =>
+              router.push("/masters/event-package/create")
+            }
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -82,98 +82,97 @@ const CategoryList = () => {
               </button>
             </div>
           ) : (
-          <table className="cat-table">
-  <thead>
-    <tr>
-      <th className="cat-th">Image</th>
-      <th className="cat-th">Package</th>
-      <th className="cat-th">Category</th>
-      <th className="cat-th">Duration</th>
-      <th className="cat-th">Requirements</th>
-      <th className="cat-th">Status</th>
-      <th className="cat-th cat-th--right">Actions</th>
-    </tr>
-  </thead>
+            <table className="cat-table">
+              <thead>
+                <tr>
+                  <th className="cat-th">Image</th>
+                  <th className="cat-th">Package</th>
+                  <th className="cat-th">Category</th>
+                  <th className="cat-th">Duration</th>
+                  <th className="cat-th">Requirements</th>
+                  <th className="cat-th">Status</th>
+                  <th className="cat-th cat-th--right">Actions</th>
+                </tr>
+              </thead>
 
-  <tbody>
-    {categories.map((pkg) => (
-      <tr key={pkg.id} className="cat-tr">
-     <div className="image-stack">
-  {pkg.images?.slice(0, 3).map((img, index) => (
-    <img
-      key={img.id}
-      src={img.url}
-      alt=""
-      className="stack-img"
-      style={{ left: `${index * 18}px` }}
-    />
-  ))}
+              <tbody>
+                {categories.map((pkg) => (
+                  <tr key={pkg.id} className="cat-tr">
+                    <div className="image-stack">
+                      {pkg.images?.slice(0, 3).map((img, index) => (
+                        <img
+                          key={img.id}
+                          src={img.url}
+                          alt=""
+                          className="stack-img"
+                          style={{ left: `${index * 18}px` }}
+                        />
+                      ))}
 
-  {pkg.images.length > 3 && (
-    <div
-      className="stack-more"
-      style={{ left: "54px" }}
-    >
-      +{pkg.images.length - 3}
-    </div>
-  )}
-</div>
+                      {pkg.images.length > 3 && (
+                        <div
+                          className="stack-more"
+                          style={{ left: "54px" }}
+                        >
+                          +{pkg.images.length - 3}
+                        </div>
+                      )}
+                    </div>
 
-        <td className="cat-td">
-          <div className="pkg-name">
-            {pkg.name}
-          </div>
-        </td>
+                    <td className="cat-td">
+                      <div className="pkg-name">
+                        {pkg.name}
+                      </div>
+                    </td>
 
-        <td className="cat-td">
-          {pkg.category?.name}
-        </td>
+                    <td className="cat-td">
+                      {pkg.category?.name}
+                    </td>
 
-        <td className="cat-td">
-          {pkg.time_required} {pkg.time_unit}
-        </td>
+                    <td className="cat-td">
+                      {pkg.time_required} {pkg.time_unit}
+                    </td>
 
-        <td className="cat-td">
-          <div className="pkg-reqs">
-            {pkg.requirements?.map((req, idx) => (
-              <span
-                key={idx}
-                className="req-badge"
-              >
-                {req.skill} × {req.count}
-              </span>
-            ))}
-          </div>
-        </td>
+                    <td className="cat-td">
+                      <div className="pkg-reqs">
+                        {pkg.requirements?.map((req, idx) => (
+                          <span
+                            key={idx}
+                            className="req-badge"
+                          >
+                            {req.skill} × {req.count}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
 
-        <td className="cat-td">
-          <span
-            className={`status-badge ${
-              pkg.is_active
-                ? "status-active"
-                : "status-inactive"
-            }`}
-          >
-            {pkg.is_active ? "Active" : "Inactive"}
-          </span>
-        </td>
+                    <td className="cat-td">
+                      <span
+                        className={`status-badge ${pkg.is_active
+                            ? "status-active"
+                            : "status-inactive"
+                          }`}
+                      >
+                        {pkg.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
 
-        <td className="cat-td cat-td--right">
-          <button
-            className="cat-action-btn"
-            onClick={() =>
-              router.push(
-                `/masters/event-package/edit/${pkg.id}`
-              )
-            }
-          >
-            Edit
-          </button>
-        </td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+                    <td className="cat-td cat-td--right">
+                      <button
+                        className="cat-action-btn"
+                        onClick={() =>
+                          router.push(
+                            `/masters/event-package/edit/${pkg.id}`
+                          )
+                        }
+                      >
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
 

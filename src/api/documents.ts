@@ -7,6 +7,11 @@ export interface UploadDocumentPayload {
   side: string;
 }
 
+export interface documentViewPayload {
+  keys: string[];
+  expiresIn?: number;
+}
+
 export const getUploadUrl = async (
   payload: UploadDocumentPayload
 ) => {
@@ -14,4 +19,8 @@ export const getUploadUrl = async (
     "/admin/documents/upload_url",
     payload
   );
+};
+
+export const documentView = async (payload: documentViewPayload) => {
+  return await apiClient.post(`/admin/documents/view_url`, payload);
 };
