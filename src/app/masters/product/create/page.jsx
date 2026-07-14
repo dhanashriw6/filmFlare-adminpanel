@@ -10,10 +10,11 @@ const PRODUCT_TYPES = ["physical", "digital", "service"];
 const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
 const INPUT_TYPES = ["select", "radio", "checkbox", "text", "number"];
 const SLUG_OPTIONS = [
-  { label: "USB Drive", value: "usb-drive" },
-  { label: "Hard Disk", value: "hard-disk" },
-  { label: "Editing Package", value: "editing-package" },
-  { label: "Reels", value: "reels" },
+    { label: "USB Drive", value: "usb-drive" },
+    { label: "Hard Disk", value: "hard-disk" },
+    { label: "Editing Package", value: "editing-package" },
+    { label: "Reels", value: "reels" },
+    { label: "Images", value: "images" },
 ];
 
 const slugify = (str) =>
@@ -69,53 +70,7 @@ const CreateProduct = () => {
         if (error) setError(null);
     };
 
-    // ── Options ───────────────────────────────────────────────────
-    const addOption = () =>
-        setForm((f) => ({
-            ...f,
-            options: [
-                ...f.options,
-                { key: "", label: "", input_type: "select", is_required: false, values: [] },
-            ],
-        }));
 
-    const removeOption = (i) =>
-        setForm((f) => ({ ...f, options: f.options.filter((_, idx) => idx !== i) }));
-
-    const updateOption = (i, key, value) =>
-        setForm((f) => ({
-            ...f,
-            options: f.options.map((o, idx) => (idx === i ? { ...o, [key]: value } : o)),
-        }));
-
-    const addOptionValue = (optIdx) =>
-        setForm((f) => ({
-            ...f,
-            options: f.options.map((o, idx) =>
-                idx === optIdx ? { ...o, values: [...o.values, { value: "", label: "" }] } : o
-            ),
-        }));
-
-    const removeOptionValue = (optIdx, valIdx) =>
-        setForm((f) => ({
-            ...f,
-            options: f.options.map((o, idx) =>
-                idx === optIdx ? { ...o, values: o.values.filter((_, vI) => vI !== valIdx) } : o
-            ),
-        }));
-
-    const updateOptionValue = (optIdx, valIdx, key, value) =>
-        setForm((f) => ({
-            ...f,
-            options: f.options.map((o, idx) =>
-                idx === optIdx
-                    ? {
-                        ...o,
-                        values: o.values.map((v, vI) => (vI === valIdx ? { ...v, [key]: value } : v)),
-                    }
-                    : o
-            ),
-        }));
 
     // ── Image upload ──────────────────────────────────────────────
     const [imageSlots, setImageSlots] = useState([]);
@@ -298,33 +253,33 @@ const CreateProduct = () => {
                             />
                         </div>
 
-                     <div className="pr-field">
-    <label className="pr-label" htmlFor="pr-slug">
-        Slug <span className="pr-required">*</span>
-    </label>
+                        <div className="pr-field">
+                            <label className="pr-label" htmlFor="pr-slug">
+                                Slug <span className="pr-required">*</span>
+                            </label>
 
-    <select
-        id="pr-slug"
-        className="pr-input pr-select"
-        value={form.slug}
-        onChange={(e) => {
-            setSlugTouched(true);
-            setField("slug", e.target.value);
-        }}
-        disabled={loading || success}
-    >
-        <option value="">Select slug...</option>
-        {SLUG_OPTIONS.map((item) => (
-            <option key={item.value} value={item.value}>
-                {item.label}
-            </option>
-        ))}
-    </select>
+                            <select
+                                id="pr-slug"
+                                className="pr-input pr-select"
+                                value={form.slug}
+                                onChange={(e) => {
+                                    setSlugTouched(true);
+                                    setField("slug", e.target.value);
+                                }}
+                                disabled={loading || success}
+                            >
+                                <option value="">Select slug...</option>
+                                {SLUG_OPTIONS.map((item) => (
+                                    <option key={item.value} value={item.value}>
+                                        {item.label}
+                                    </option>
+                                ))}
+                            </select>
 
-    <span className="pr-hint">
-        Select the product slug.
-    </span>
-</div>
+                            <span className="pr-hint">
+                                Select the product slug.
+                            </span>
+                        </div>
 
                         <div className="pr-field">
                             <label className="pr-label" htmlFor="pr-desc">Description</label>
@@ -377,7 +332,7 @@ const CreateProduct = () => {
                         <div className="pr-section-label">Pricing & inventory</div>
 
                         <div className="pr-row">
-                            <div className="pr-field">
+                            {/* <div className="pr-field">
                                 <label className="pr-label" htmlFor="pr-currency">
                                     Currency <span className="pr-required">*</span>
                                 </label>
@@ -392,24 +347,21 @@ const CreateProduct = () => {
                                         <option key={c} value={c}>{c}</option>
                                     ))}
                                 </select>
-                            </div>
+                            </div> */}
                             <div className="pr-field">
-                                <label className="pr-label" htmlFor="pr-tax">Tax ID</label>
+                                <label className="pr-label" htmlFor="pr-currency">
+                                    Currency <span className="pr-required">*</span>
+                                </label>
+
                                 <input
-                                    id="pr-tax"
+                                    id="pr-currency"
+                                    type="text"
                                     className="pr-input"
-                                    type="number"
-                                    min="1"
-                                    placeholder="Optional"
-                                    value={form.tax_id}
-                                    onChange={(e) => setField("tax_id", e.target.value)}
-                                    disabled={loading || success}
+                                    value="INR"
+                                    readOnly
                                 />
                             </div>
-                        </div>
-
-                        <div className="pr-row">
-                            <div className="pr-field">
+                                <div className="pr-field">
                                 <label className="pr-label">Track inventory</label>
                                 <button
                                     type="button"
@@ -421,6 +373,23 @@ const CreateProduct = () => {
                                     <span>{form.track_inventory ? "Tracked" : "Not tracked"}</span>
                                 </button>
                             </div>
+                            {/* <div className="pr-field">
+                                <label className="pr-label" htmlFor="pr-tax">Tax ID</label>
+                                <input
+                                    id="pr-tax"
+                                    className="pr-input"
+                                    type="number"
+                                    min="1"
+                                    placeholder="Optional"
+                                    value={form.tax_id}
+                                    onChange={(e) => setField("tax_id", e.target.value)}
+                                    disabled={loading || success}
+                                />
+                            </div> */}
+                        </div>
+
+                        <div className="pr-row">
+                        
                             <div className="pr-field">
                                 <label className="pr-label">Status</label>
                                 <button
@@ -435,185 +404,6 @@ const CreateProduct = () => {
                             </div>
                         </div>
 
-                        {/* ── Options ── */}
-                        <div className="pr-section-row">
-                            <div className="pr-section-label">Options</div>
-                            <button type="button" className="pr-add-btn" onClick={addOption} disabled={loading || success}>
-                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                                    <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                                </svg>
-                                Add option
-                            </button>
-                        </div>
-
-                        {form.options.length === 0 && (
-                            <p className="pr-empty-hint">No options yet — add one if this product has variants like size or capacity.</p>
-                        )}
-
-                        <div className="pr-options">
-                            {form.options.map((opt, oi) => (
-                                <div key={oi} className="pr-option-card">
-                                    <div className="pr-option-header">
-                                        <div className="pr-option-fields">
-                                            <input
-                                                className="pr-input pr-input--sm"
-                                                type="text"
-                                                placeholder="Key (e.g. capacity)"
-                                                value={opt.key}
-                                                onChange={(e) => updateOption(oi, "key", e.target.value)}
-                                                disabled={loading || success}
-                                            />
-                                            <input
-                                                className="pr-input pr-input--sm"
-                                                type="text"
-                                                placeholder="Label (e.g. Capacity)"
-                                                value={opt.label}
-                                                onChange={(e) => updateOption(oi, "label", e.target.value)}
-                                                disabled={loading || success}
-                                            />
-                                            <select
-                                                className="pr-input pr-select pr-input--sm"
-                                                value={opt.input_type}
-                                                onChange={(e) => updateOption(oi, "input_type", e.target.value)}
-                                                disabled={loading || success}
-                                            >
-                                                {INPUT_TYPES.map((t) => (
-                                                    <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <button type="button" className="pr-remove-btn" onClick={() => removeOption(oi)} disabled={loading || success} aria-label="Remove option">
-                                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                                <path d="M2 7h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                                            </svg>
-                                        </button>
-                                    </div>
-
-                                    <label className="pr-checkbox">
-                                        <input
-                                            type="checkbox"
-                                            checked={opt.is_required}
-                                            onChange={(e) => updateOption(oi, "is_required", e.target.checked)}
-                                            disabled={loading || success}
-                                        />
-                                        Required
-                                    </label>
-
-                                    <div className="pr-values">
-                                        {opt.values.map((val, vi) => (
-                                            <div key={vi} className="pr-value-row">
-                                                <input
-                                                    className="pr-input pr-input--sm"
-                                                    type="text"
-                                                    placeholder="Value (e.g. 32gb)"
-                                                    value={val.value}
-                                                    onChange={(e) => updateOptionValue(oi, vi, "value", e.target.value)}
-                                                    disabled={loading || success}
-                                                />
-                                                <input
-                                                    className="pr-input pr-input--sm"
-                                                    type="text"
-                                                    placeholder="Label (e.g. 32 GB)"
-                                                    value={val.label}
-                                                    onChange={(e) => updateOptionValue(oi, vi, "label", e.target.value)}
-                                                    disabled={loading || success}
-                                                />
-                                                <button type="button" className="pr-remove-btn pr-remove-btn--sm" onClick={() => removeOptionValue(oi, vi)} disabled={loading || success} aria-label="Remove value">
-                                                    <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-                                                        <path d="M2 7h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        ))}
-                                        <button type="button" className="pr-add-value-btn" onClick={() => addOptionValue(oi)} disabled={loading || success}>
-                                            + Add value
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* ── Images ── */}
-                        <div className="pr-section-label">Product images</div>
-
-                        <div
-                            className="pr-dropzone"
-                            onClick={() => !loading && !success && fileInputRef.current?.click()}
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                const dt = e.dataTransfer;
-                                if (dt.files.length) handleFilePick({ target: { files: dt.files, value: "" } });
-                            }}
-                        >
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                multiple
-                                style={{ display: "none" }}
-                                onChange={handleFilePick}
-                                disabled={loading || success}
-                            />
-                            <div className="pr-dropzone-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-                                    <circle cx="8.5" cy="10.5" r="1.5" stroke="currentColor" strokeWidth="1.5" />
-                                    <path d="M3 16l4.5-4.5 3 3 3-3 4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </div>
-                            <p className="pr-dropzone-title">Click or drag images here</p>
-                            <p className="pr-dropzone-hint">JPEG, PNG, WEBP — multiple allowed</p>
-                        </div>
-
-                        {imageSlots.length > 0 && (
-                            <div className="pr-img-grid">
-                                {imageSlots.map((slot) => (
-                                    <div key={slot.id} className={`pr-img-tile pr-img-tile--${slot.status}`}>
-                                        <img src={slot.preview} alt="" className="pr-img-thumb" />
-
-                                        {slot.status === "uploading" && (
-                                            <div className="pr-img-overlay">
-                                                <span className="pr-spinner pr-spinner--white" />
-                                            </div>
-                                        )}
-
-                                        {slot.status === "error" && (
-                                            <div className="pr-img-overlay pr-img-overlay--error">
-                                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                                                    <circle cx="9" cy="9" r="8" stroke="#fff" strokeWidth="1.5" />
-                                                    <path d="M9 5v4M9 12h.01" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
-                                                </svg>
-                                            </div>
-                                        )}
-
-                                        {slot.status === "done" && (
-                                            <div className="pr-img-badge">
-                                                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                                                    <path d="M2 5l2 2 4-4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                                </svg>
-                                            </div>
-                                        )}
-
-                                        <div className="pr-img-actions">
-                                            {slot.status === "error" && (
-                                                <button type="button" className="pr-img-btn pr-img-btn--retry" onClick={() => retryUpload(slot)} title="Retry">
-                                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                                                        <path d="M10 6A4 4 0 112 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                                                        <path d="M10 3v3h-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                                    </svg>
-                                                </button>
-                                            )}
-                                            <button type="button" className="pr-img-btn pr-img-btn--remove" onClick={() => removeImage(slot)} title="Remove">
-                                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                                                    <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
 
                         <div className="pr-actions">
                             <button className="pr-btn pr-btn--ghost" onClick={() => router.back()} disabled={loading || success}>

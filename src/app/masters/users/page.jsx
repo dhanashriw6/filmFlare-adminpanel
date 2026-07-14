@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { approveKycStatus, getUsers, rejectKycStatus, updateKycStatus } from "@/api/users";
 import DashboardLayout from "@/app/components/DashboardLayout";
+import { documentView } from "@/api/documents";
 
 
 const UsersKycList = () => {
@@ -11,16 +12,27 @@ const UsersKycList = () => {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  
+
   // Modal state
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [actionSuccess, setActionSuccess] = useState(null);
+  const [docViewUrls, setDocViewUrls] = useState({}); // key -> signed url
+  const [docLoading, setDocLoading] = useState(false);
+  const [docError, setDocError] = useState(null);
 
   useEffect(() => {
     fetchUsers();
   }, []);
+  const getS3Key = (url) => {
+    try {
+      const u = new URL(url);
+      return decodeURIComponent(u.pathname.replace(/^\//, ""));
+    } catch {
+      return url;
+    }
+  };
 
   const fetchUsers = async () => {
     try {
@@ -42,10 +54,10 @@ const UsersKycList = () => {
       setUpdatingId(id);
       setActionError(null);
       setActionSuccess(null);
-      
+
       await approveKycStatus(id);
       fetchUsers();
-      
+
       setActionSuccess(`KYC successfully approved!`);
       setTimeout(() => setActionSuccess(null), 2500);
     } catch (err) {
@@ -60,10 +72,10 @@ const UsersKycList = () => {
       setUpdatingId(id);
       setActionError(null);
       setActionSuccess(null);
-      
+
       await rejectKycStatus(id);
       fetchUsers();
-      
+
       setActionSuccess(`KYC successfully rejected!`);
       setTimeout(() => setActionSuccess(null), 2500);
     } catch (err) {
@@ -88,7 +100,39 @@ const UsersKycList = () => {
       return dateStr;
     }
   };
+  useEffect(() => {
+    if (selectedRecord?.documents?.length) {
+      fetchDocumentUrls(selectedRecord.documents);
+    } else {
+      setDocViewUrls({});
+      setDocError(null);
+    }
+  }, [selectedRecord]);
 
+  const fetchDocumentUrls = async (documents) => {
+    try {
+      setDocLoading(true);
+      setDocError(null);
+
+      const keys = documents.map((doc) => getS3Key(doc.url));
+      const res = await documentView({ keys });
+
+      const urls = res.data?.data?.urls || [];
+      const map = {};
+
+      urls.forEach((item) => {
+        if (item?.key && item?.exists && item?.url) {
+          map[item.key] = item.url;
+        }
+      });
+
+      setDocViewUrls(map);
+    } catch (err) {
+      setDocError("Failed to load document previews.");
+    } finally {
+      setDocLoading(false);
+    }
+  };
   const formatDocType = (type) => {
     if (!type) return "N/A";
     if (type.toLowerCase() === "aadhar") return "Aadhar Card";
@@ -103,15 +147,15 @@ const UsersKycList = () => {
     const phone = `${rec.user?.phone_code || ""}${rec.user?.phone_no || ""}`.toLowerCase();
     const docNo = (rec.document_no || "").toLowerCase();
     const docType = (rec.kyc_doc_type || "").toLowerCase();
-    
+
     const matchesSearch =
       fullName.includes(search.toLowerCase()) ||
       phone.includes(search.toLowerCase()) ||
       docNo.includes(search.toLowerCase()) ||
       docType.includes(search.toLowerCase());
-      
+
     const matchesStatus = statusFilter === "all" || rec.status === statusFilter;
-    
+
     return matchesSearch && matchesStatus;
   });
 
@@ -353,51 +397,60 @@ const UsersKycList = () => {
 
                   <div className="usr-modal-preview">
                     <h4 className="usr-modal-section-title">Document Attachment</h4>
-                  {selectedRecord.documents?.length > 0 ? (
-  <div className="usr-doc-container">
-    <div className="usr-doc-grid">
-      {selectedRecord.documents.map((doc) => (
-        <div key={doc.id} className="usr-doc-card">
-          <div className="usr-doc-side">
-            {doc.side?.charAt(0).toUpperCase() + doc.side?.slice(1)}
-          </div>
+                    {selectedRecord.documents?.length > 0 ? (
+                      <div className="usr-doc-container">
+                        {docError && (
+                          <div className="usr-modal-alert usr-modal-alert--error">{docError}</div>
+                        )}
+                        <div className="usr-doc-grid">
+                          {selectedRecord.documents.map((doc) => {
+                            const key = getS3Key(doc.url);
+                            const viewUrl = docViewUrls[key];
 
-          <img
-            src={doc.url}
-            alt={`${doc.side} document`}
-            className="usr-doc-img"
-          />
+                            return (
+                              <div key={doc.id} className="usr-doc-card">
+                                <div className="usr-doc-side">
+                                  {doc.side?.charAt(0).toUpperCase() + doc.side?.slice(1)}
+                                </div>
 
-          <a
-            href={doc.url}
-            target="_blank"
-            rel="noreferrer"
-            className="usr-doc-link"
-          >
-            View Full Image
-          </a>
-        </div>
-      ))}
-    </div>
-  </div>
-) : (
-  <div className="usr-doc-placeholder">
-    <svg
-      width="32"
-      height="32"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <circle cx="8.5" cy="8.5" r="1.5" />
-      <path d="M20.4 14.5L16 10 9 17l-3-3-3.4 3.4" />
-    </svg>
-    <span>No document image attached</span>
-  </div>
-)}
+                                {docLoading && !viewUrl ? (
+                                  <div className="usr-doc-img usr-doc-img--loading">
+                                    <div className="usr-spinner" />
+                                  </div>
+                                ) : viewUrl ? (
+                                  <img src={viewUrl} alt={`${doc.side} document`} className="usr-doc-img" />
+                                ) : (
+                                  <div className="usr-doc-img usr-doc-img--missing">Image unavailable</div>
+                                )}
+
+                                {viewUrl && (
+                                  <a href={viewUrl} target="_blank" rel="noreferrer" className="usr-doc-link">
+                                    View Full Image
+                                  </a>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="usr-doc-placeholder">
+                        <svg
+                          width="32"
+                          height="32"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        >
+                          <rect x="3" y="3" width="18" height="18" rx="2" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <path d="M20.4 14.5L16 10 9 17l-3-3-3.4 3.4" />
+                        </svg>
+                        <span>No document image attached</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -497,6 +550,14 @@ const UsersKycList = () => {
             box-shadow: 0 0 0 3px rgba(255,174,0,0.15);
             background: #ffffff;
           }
+            .usr-doc-img--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  background: rgba(17,18,18,0.03);
+  border-radius: 8px;
+}
           .usr-search-icon {
             position: absolute;
             left: 0.9rem;

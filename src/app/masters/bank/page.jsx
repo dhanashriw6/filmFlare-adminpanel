@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { getBankDetails } from "@/api/bank";
+import { getBankDetails, actionOnBank } from "@/api/bank";
 import DashboardLayout from "@/app/components/DashboardLayout";
 
 const PAGE_SIZE = 10;
@@ -20,6 +20,12 @@ const BankAccountsList = () => {
     const [search, setSearch] = useState("");
     const [activeTab, setActiveTab] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
+    const [selectedRecord, setSelectedRecord] = useState(null);
+    const [actionType, setActionType] = useState(null); // 'verify' | 'reject' | null
+    const [rejectReason, setRejectReason] = useState("");
+    const [updatingId, setUpdatingId] = useState(null);
+    const [actionError, setActionError] = useState(null);
+    const [actionSuccess, setActionSuccess] = useState(null);
 
     useEffect(() => { fetchAccounts(); }, []);
     useEffect(() => { setCurrentPage(1); }, [search, activeTab]);
@@ -84,6 +90,54 @@ const BankAccountsList = () => {
         if (right < totalPages - 1) range.push("...");
         if (totalPages > 1) range.push(totalPages);
         return range;
+    };
+
+    const openModal = (rec) => {
+        setSelectedRecord(rec);
+        setActionType(null);
+        setRejectReason("");
+        setActionError(null);
+        setActionSuccess(null);
+    };
+
+    const closeModal = () => {
+        setSelectedRecord(null);
+        setActionType(null);
+        setRejectReason("");
+    };
+
+    const handleVerify = async (id) => {
+        try {
+            setUpdatingId(id);
+            setActionError(null);
+            await actionOnBank(id, { action: "verify" });
+            await fetchAccounts();
+            setActionSuccess("Bank account verified successfully!");
+            setTimeout(() => { setActionSuccess(null); closeModal(); }, 1200);
+        } catch (err) {
+            setActionError(err?.response?.data?.message || "Failed to verify bank account.");
+        } finally {
+            setUpdatingId(null);
+        }
+    };
+
+    const handleReject = async (id) => {
+        if (!rejectReason.trim()) {
+            setActionError("Please provide a reason for rejection.");
+            return;
+        }
+        try {
+            setUpdatingId(id);
+            setActionError(null);
+            await actionOnBank(id, { action: "reject", rejection_reason: rejectReason.trim() });
+            await fetchAccounts();
+            setActionSuccess("Bank account rejected.");
+            setTimeout(() => { setActionSuccess(null); closeModal(); }, 1200);
+        } catch (err) {
+            setActionError(err?.response?.data?.message || "Failed to reject bank account.");
+        } finally {
+            setUpdatingId(null);
+        }
     };
 
     return (
@@ -160,6 +214,7 @@ const BankAccountsList = () => {
                                 <table className="bk-table">
                                     <thead>
                                         <tr>
+                                            <th className="bk-th bk-th--right">Actions</th>
                                             <th className="bk-th">#</th>
                                             <th className="bk-th">Account Holder</th>
                                             <th className="bk-th">Account Number</th>
@@ -177,7 +232,17 @@ const BankAccountsList = () => {
                                     <tbody>
                                         {paginated.map((rec, idx) => (
                                             <tr key={rec.id} className="bk-tr">
+                                                <td className="bk-td bk-td--right">
+                                                    <button
+                                                        className="bk-action-btn"
+                                                        onClick={() => openModal(rec)}
+                                                        disabled={rec.status !== "pending_verification"}
+                                                    >
+                                                        {rec.status === "pending_verification" ? "Verify" : "View"}
+                                                    </button>
+                                                </td>
                                                 <td className="bk-td bk-td--num">
+
                                                     {(currentPage - 1) * PAGE_SIZE + idx + 1}
                                                 </td>
 
@@ -280,6 +345,73 @@ const BankAccountsList = () => {
                         </>
                     )}
                 </div>
+                {selectedRecord && (
+    <div className="bk-modal-overlay" onClick={closeModal}>
+        <div className="bk-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="bk-modal-header">
+                <h3>Verify Bank Account</h3>
+                <button className="bk-modal-close" onClick={closeModal} aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div className="bk-modal-body">
+                {actionError && <div className="bk-modal-alert bk-modal-alert--error">{actionError}</div>}
+                {actionSuccess && <div className="bk-modal-alert bk-modal-alert--success">{actionSuccess}</div>}
+
+                <div className="bk-modal-item">
+                    <span className="bk-modal-label">Account Holder</span>
+                    <span className="bk-modal-value">{selectedRecord.account_holder_name || "—"}</span>
+                </div>
+                <div className="bk-modal-item">
+                    <span className="bk-modal-label">Account Number</span>
+                    <span className="bk-modal-value bk-mono">{selectedRecord.account_number || "—"}</span>
+                </div>
+                <div className="bk-modal-item">
+                    <span className="bk-modal-label">IFSC Code</span>
+                    <span className="bk-modal-value bk-mono">{selectedRecord.ifsc_code || "—"}</span>
+                </div>
+
+                {actionType === "reject" && (
+                    <div className="bk-modal-item" style={{ marginTop: "1rem" }}>
+                        <span className="bk-modal-label">Rejection Reason</span>
+                        <textarea
+                            className="bk-reason-input"
+                            rows={3}
+                            value={rejectReason}
+                            onChange={(e) => setRejectReason(e.target.value)}
+                            placeholder="Explain why this bank account is being rejected…"
+                        />
+                    </div>
+                )}
+            </div>
+
+            <div className="bk-modal-footer">
+                {actionType === null ? (
+                    <>
+                        <button className="bk-btn bk-btn--ghost" onClick={closeModal}>Cancel</button>
+                        <div className="bk-modal-actions">
+                            <button className="bk-btn bk-btn--danger" onClick={() => setActionType("reject")}>Reject</button>
+                            <button className="bk-btn bk-btn--primary" onClick={() => handleVerify(selectedRecord.id)} disabled={updatingId !== null}>
+                                {updatingId === selectedRecord.id ? "Processing…" : "Verify"}
+                            </button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <button className="bk-btn bk-btn--ghost" onClick={() => setActionType(null)} disabled={updatingId !== null}>Back</button>
+                        <button className="bk-btn bk-btn--danger" onClick={() => handleReject(selectedRecord.id)} disabled={updatingId !== null}>
+                            {updatingId === selectedRecord.id ? "Processing…" : "Confirm Reject"}
+                        </button>
+                    </>
+                )}
+            </div>
+        </div>
+    </div>
+)}
 
             </div>
 
@@ -355,6 +487,35 @@ const BankAccountsList = () => {
                 .bk-user-email { font-size: 0.75rem; color: var(--color-gray); }
                 .bk-user-phone { font-size: 0.72rem; color: var(--color-silver); }
                 .bk-verifier { font-size: 0.8125rem; font-weight: 600; color: var(--color-midnight-blue); }
+
+                .bk-th--right { text-align: right; }
+.bk-td--right { text-align: right; }
+.bk-action-btn { padding: 0.35rem 0.85rem; border: 1.5px solid rgba(17,18,18,0.1); border-radius: 8px; background: none; font-size: 0.8125rem; font-weight: 700; color: var(--color-dark-slate-gray); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.bk-action-btn:hover:not(:disabled) { background: var(--color-linen); border-color: var(--color-orange); color: var(--color-midnight-blue); }
+.bk-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bk-modal-overlay { position: fixed; inset: 0; background: rgba(17,18,18,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+.bk-modal { background: #fffefa; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; border: 1px solid rgba(17,18,18,0.08); }
+.bk-modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(17,18,18,0.07); display: flex; align-items: center; justify-content: space-between; }
+.bk-modal-header h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--color-midnight-blue); }
+.bk-modal-close { background: none; border: none; color: var(--color-gray); cursor: pointer; padding: 4px; border-radius: 6px; }
+.bk-modal-close:hover { background: rgba(17,18,18,0.05); color: var(--color-midnight-blue); }
+.bk-modal-body { padding: 1.5rem; }
+.bk-modal-alert { padding: 0.65rem 0.9rem; border-radius: 10px; font-size: 0.8125rem; font-weight: 600; margin-bottom: 1rem; }
+.bk-modal-alert--error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+.bk-modal-alert--success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+.bk-modal-item { display: flex; flex-direction: column; gap: 2px; margin-bottom: 0.75rem; }
+.bk-modal-label { font-size: 0.75rem; color: var(--color-silver); font-weight: 500; }
+.bk-modal-value { font-size: 0.875rem; color: var(--color-midnight-blue); font-weight: 700; }
+.bk-reason-input { width: 100%; box-sizing: border-box; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.85rem; resize: vertical; font-family: inherit; }
+.bk-reason-input:focus { outline: none; border-color: var(--color-orange); box-shadow: 0 0 0 3px rgba(255,174,0,0.15); }
+.bk-modal-footer { padding: 1.1rem 1.5rem; border-top: 1px solid rgba(17,18,18,0.07); display: flex; justify-content: space-between; align-items: center; }
+.bk-modal-actions { display: flex; gap: 0.75rem; }
+.bk-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 1.25rem; border-radius: 10px; font-size: 0.875rem; font-weight: 700; cursor: pointer; border: none; }
+.bk-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.bk-btn--primary { background: var(--color-orange); color: var(--color-midnight-blue); }
+.bk-btn--danger { background: #ef4444; color: #fff; }
+.bk-btn--ghost { background: transparent; color: var(--color-dark-slate-gray); border: 1.5px solid #e5e7eb; }
 
                 /* Pagination */
                 .bk-pagination { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-top: 1px solid rgba(17,18,18,0.06); flex-wrap: wrap; gap: 0.75rem; }
