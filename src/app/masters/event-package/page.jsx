@@ -104,6 +104,7 @@ const CategoryList = () => {
                           key={img.id}
                           src={img.url}
                           alt=""
+                          loading="lazy" 
                           className="stack-img"
                           style={{ left: `${index * 18}px` }}
                         />
