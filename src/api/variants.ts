@@ -68,7 +68,7 @@ export const updateVariant = async (
   payload: VariantPayload
 ) => {
   return await apiClient.put(
-    `/admin/master_products/${variantId}`,
+    `/admin/product_variants/${variantId}`,
     payload
   );
 };
