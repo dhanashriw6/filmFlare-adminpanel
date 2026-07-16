@@ -518,7 +518,7 @@ const ProductOptions = () => {
             box-shadow: 0 12px 40px rgba(0,0,0,0.2);
             display: flex;
             flex-direction: column;
-            max-height: calc(100vh - 6rem);
+          
           }
           .po-modal-header {
             display: flex;

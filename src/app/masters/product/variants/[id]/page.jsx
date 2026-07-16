@@ -11,6 +11,11 @@ import {
 import { getOptions } from "@/api/options";
 import { getUploadUrl } from "@/api/documents";
 
+const emptySpecification = () => ({
+  label: "",
+  value: "",
+});
+
 const emptyVariant = () => ({
   sku: "",
   name: "",
@@ -19,6 +24,7 @@ const emptyVariant = () => ({
   is_active: true,
   sort_order: 0,
   option_values: [],
+  specifications: [emptySpecification()],
 });
 
 const formatCurrency = (value) => {
@@ -231,11 +237,10 @@ const ProductVariants = () => {
                     <span className="pv-variant-sku">{variant.sku}</span>
                     <span className="pv-variant-name">{variant.name}</span>
                     <span
-                      className={`pv-status-badge ${
-                        variant.is_active
-                          ? "pv-status-badge--active"
-                          : "pv-status-badge--inactive"
-                      }`}
+                      className={`pv-status-badge ${variant.is_active
+                        ? "pv-status-badge--active"
+                        : "pv-status-badge--inactive"
+                        }`}
                     >
                       {variant.is_active ? "Active" : "Inactive"}
                     </span>
@@ -280,9 +285,8 @@ const ProductVariants = () => {
                     <span className="pv-meta-label">Images</span>
                     <span className="pv-meta-value">
                       {variant.images?.length
-                        ? `${variant.images.length} image${
-                            variant.images.length > 1 ? "s" : ""
-                          }`
+                        ? `${variant.images.length} image${variant.images.length > 1 ? "s" : ""
+                        }`
                         : "—"}
                     </span>
                   </div>
@@ -541,7 +545,7 @@ const ProductVariants = () => {
             box-shadow: 0 12px 40px rgba(0,0,0,0.2);
             display: flex;
             flex-direction: column;
-            max-height: calc(100vh - 6rem);
+          
           }
           .pv-modal-header {
             display: flex;
@@ -633,6 +637,32 @@ const ProductVariants = () => {
             align-items: center;
             justify-content: space-between;
           }
+            .pv-spec-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.pv-spec-row input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid rgba(17,18,18,0.12);
+  border-radius: 8px;
+}
+
+.pv-add-spec-btn {
+  border: 1.5px dashed rgba(255,174,0,0.5);
+  background: rgba(255,174,0,0.05);
+  color: #b45309;
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.pv-add-spec-btn:hover {
+  background: rgba(255,174,0,0.12);
+}
           
           .pv-dropzone {
             border: 1.5px dashed rgba(255, 174, 0, 0.4);
@@ -754,6 +784,17 @@ const ProductVariants = () => {
             font-style: italic;
             padding: 0.25rem 0;
           }
+  .po-value-remove-btn {
+            border: none;
+            background: none;
+            color: #dc2626;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 0;
+            border-radius: 6px;
+            flex-shrink: 0;
+          }
+          .po-value-remove-btn:hover { background: #fef2f2; }
 
           .pv-modal-error {
             font-size: 0.8125rem;
@@ -813,17 +854,21 @@ const VariantModal = ({ productId, variant, options, onClose, onSaved }) => {
   const [form, setForm] = useState(() =>
     variant
       ? {
-          sku: variant.sku || "",
-          name: variant.name || "",
-          price: variant.price ?? "",
-          stock_quantity: variant.stock_quantity ?? "",
-          is_active: variant.is_active ?? true,
-          sort_order: variant.sort_order ?? 0,
-          option_values: (variant.option_values || []).map((ov) => ({
-            option_id: ov.option_id,
-            option_value_id: ov.option_value_id,
-          })),
-        }
+        sku: variant.sku || "",
+        name: variant.name || "",
+        price: variant.price ?? "",
+        stock_quantity: variant.stock_quantity ?? "",
+        is_active: variant.is_active ?? true,
+        sort_order: variant.sort_order ?? 0,
+        option_values: (variant.option_values || []).map((ov) => ({
+          option_id: ov.option_id,
+          option_value_id: ov.option_value_id,
+        })),
+        specifications:
+          variant.specifications?.length > 0
+            ? variant.specifications
+            : [emptySpecification()],
+      }
       : emptyVariant()
   );
 
@@ -931,6 +976,34 @@ const VariantModal = ({ productId, variant, options, onClose, onSaved }) => {
       setNewImages((prev) => prev.filter((img) => img.key !== slot.key));
     }
   };
+  const updateSpecification = (index, field, value) => {
+    setForm((prev) => {
+      const specifications = [...prev.specifications];
+      specifications[index] = {
+        ...specifications[index],
+        [field]: value,
+      };
+
+      return { ...prev, specifications };
+    });
+  };
+
+  const addSpecification = () => {
+    setForm((prev) => ({
+      ...prev,
+      specifications: [
+        ...prev.specifications,
+        emptySpecification(),
+      ],
+    }));
+  };
+
+  const removeSpecification = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      specifications: prev.specifications.filter((_, i) => i !== index),
+    }));
+  };
 
   const validate = () => {
     if (!form.sku.trim()) return "SKU is required.";
@@ -944,6 +1017,12 @@ const VariantModal = ({ productId, variant, options, onClose, onSaved }) => {
     for (const option of options) {
       if (option.is_required && selectedValueForOption(option.id) === "") {
         return `Please select a value for "${option.label}".`;
+      }
+
+    }
+    for (const spec of form.specifications) {
+      if (!spec.label.trim() || !spec.value.trim()) {
+        return "Every specification needs both a label and a value.";
       }
     }
     return null;
@@ -974,6 +1053,10 @@ const VariantModal = ({ productId, variant, options, onClose, onSaved }) => {
         is_active: form.is_active,
         sort_order: Number(form.sort_order) || 0,
         option_values: form.option_values,
+        specifications: form.specifications.map((s) => ({
+          label: s.label.trim(),
+          value: s.value.trim(),
+        })),
         images: [...newImages, ...deleteImageEntries],
       };
 
@@ -1110,6 +1193,60 @@ const VariantModal = ({ productId, variant, options, onClose, onSaved }) => {
                   ))}
                 </div>
               )}
+            </div>
+
+            <div>
+              <div className="pv-images-section-head">
+                <div className="pv-section-title" style={{ marginBottom: 0 }}>
+                  Specifications
+                </div>
+
+                <button
+                  type="button"
+                  className="pv-add-spec-btn"
+                  onClick={addSpecification}
+                >
+                  + Add Specification
+                </button>
+              </div>
+
+              {form.specifications.map((spec, index) => (
+                <div className="pv-spec-row" key={index}>
+                  <input
+                    type="text"
+                    placeholder="Label"
+                    value={spec.label}
+                    onChange={(e) =>
+                      updateSpecification(index, "label", e.target.value)
+                    }
+                  />
+
+                  <input
+                    type="text"
+                    placeholder="Value"
+                    value={spec.value}
+                    onChange={(e) =>
+                      updateSpecification(index, "value", e.target.value)
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="po-value-remove-btn"
+                    onClick={() => removeSpecification(index)}
+                    title="Remove value"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M3.5 3.5l9 9M12.5 3.5l-9 9"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+
+                </div>
+              ))}
             </div>
 
             <div>
